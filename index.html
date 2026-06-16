@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CartShare — Collaborative Shopping Cart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Toast container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+  <!-- ==================== LOGIN VIEW ==================== -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon"><i class="bi bi-cart3"></i></div>
+        <h1>CartShare</h1>
+        <p class="text-muted mb-0">Split the cart, not the confusion.</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="userName" class="form-label">Your Name</label>
+          <input type="text" class="form-control" id="userName" placeholder="e.g. Priya Sharma" required maxlength="30">
+          <div class="invalid-feedback">Please enter your name.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="roomCodeInput" class="form-label">Room Code</label>
+          <input type="text" class="form-control text-uppercase" id="roomCodeInput" placeholder="Leave blank to create a new room" maxlength="8">
+          <div class="form-text">Enter a code to join an existing room, or leave empty to create one.</div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-primary btn-lg" id="btnCreateRoom">
+            <i class="bi bi-plus-circle me-1"></i> Create Room
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-lg" id="btnJoinRoom">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Join Room
+          </button>
+        </div>
+      </form>
+
+      <p class="login-footer text-center text-muted mt-4 mb-0">
+        <small>Works across tabs — open the same room code in another window to test sync.</small>
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <section id="dashboardView" class="d-none">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+      <div class="container-fluid px-3 px-lg-4">
+        <span class="navbar-brand d-flex align-items-center gap-2 mb-0">
+          <i class="bi bi-cart3 fs-4"></i>
+          <span>CartShare</span>
+        </span>
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <span class="badge room-badge" id="displayRoomCode" title="Room code"></span>
+          <button class="btn btn-sm btn-outline-secondary" id="btnCopyCode" title="Copy room code">
+            <i class="bi bi-clipboard"></i>
+          </button>
+          <span class="badge bg-success-subtle text-success-emphasis member-badge" id="memberCount">
+            <i class="bi bi-people-fill me-1"></i><span id="memberCountNum">0</span>
+          </span>
+          <button class="btn btn-sm btn-outline-secondary" id="btnDarkMode" title="Toggle dark mode">
+            <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" id="btnLogout" title="Leave room">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay d-none">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <main class="container-fluid px-3 px-lg-4 py-4 dashboard-main">
+      <div class="dashboard-grid">
+
+        <!-- Cart Panel -->
+        <div class="panel cart-panel">
+          <div class="panel-header">
+            <h2><i class="bi bi-basket2 me-2"></i>Shared Cart</h2>
+            <span class="badge bg-primary rounded-pill" id="itemCountBadge">0 items</span>
+          </div>
+
+          <!-- Add item form -->
+          <form id="addItemForm" class="add-item-form">
+            <div class="row g-2">
+              <div class="col-12 col-md-5">
+                <input type="text" class="form-control" id="itemName" placeholder="Item name" required maxlength="60">
+              </div>
+              <div class="col-6 col-md-2">
+                <input type="number" class="form-control" id="itemQty" placeholder="Qty" min="1" value="1" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input type="number" class="form-control" id="itemPrice" placeholder="Price" min="0.01" step="0.01" required>
+                </div>
+              </div>
+              <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="bi bi-plus-lg me-1"></i>Add
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Search & Sort -->
+          <div class="cart-toolbar">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" class="form-control form-control-sm" id="searchItems" placeholder="Search items...">
+            </div>
+            <select class="form-select form-select-sm sort-select" id="sortItems">
+              <option value="newest">Newest first</option>
+              <option value="name-asc">Name (A–Z)</option>
+              <option value="name-desc">Name (Z–A)</option>
+              <option value="price-asc">Price (low–high)</option>
+              <option value="price-desc">Price (high–low)</option>
+            </select>
+          </div>
+
+          <!-- Cart items list -->
+          <div id="cartList" class="cart-list"></div>
+
+          <!-- Empty state -->
+          <div id="emptyCart" class="empty-state d-none">
+            <i class="bi bi-cart-x"></i>
+            <p>Your shared cart is empty</p>
+            <small class="text-muted">Add items above — everyone in the room will see them.</small>
+          </div>
+
+          <!-- Cart total -->
+          <div class="cart-total-bar">
+            <span>Cart Total</span>
+            <strong id="cartTotal">$0.00</strong>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar-panels">
+
+          <!-- Delivery threshold -->
+          <div class="panel delivery-panel">
+            <div class="panel-header">
+              <h3><i class="bi bi-truck me-2"></i>Free Delivery</h3>
+            </div>
+            <div class="delivery-settings mb-3">
+              <label for="deliveryThreshold" class="form-label small">Threshold ($)</label>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="deliveryThreshold" min="1" step="1" value="75">
+                <button class="btn btn-outline-primary" type="button" id="btnSaveThreshold">Save</button>
+              </div>
+            </div>
+            <div class="progress delivery-progress" role="progressbar"
+                 aria-label="Free delivery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                 id="deliveryProgress">
+              <div class="progress-bar" id="deliveryProgressBar" style="width: 0%"></div>
+            </div>
+            <p class="delivery-status mt-2 mb-0" id="deliveryStatus">$75.00 more for free delivery</p>
+          </div>
+
+          <!-- Activity log -->
+          <div class="panel activity-panel">
+            <div class="panel-header">
+              <h3><i class="bi bi-clock-history me-2"></i>Activity Log</h3>
+            </div>
+            <div id="activityLog" class="activity-log"></div>
+            <div id="emptyActivity" class="empty-state small-empty d-none">
+              <i class="bi bi-journal-text"></i>
+              <p>No activity yet</p>
+            </div>
+          </div>
+
+          <!-- Receipt action -->
+          <div class="panel receipt-action-panel">
+            <button class="btn btn-success w-100" id="btnPrintReceipt">
+              <i class="bi bi-printer me-2"></i>Generate Receipt
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== EDIT ITEM MODAL ==================== -->
+  <div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editItemModalLabel">Edit Item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editItemForm">
+          <div class="modal-body">
+            <input type="hidden" id="editItemId">
+            <div class="mb-3">
+              <label for="editItemName" class="form-label">Item Name</label>
+              <input type="text" class="form-control" id="editItemName" required maxlength="60">
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label for="editItemQty" class="form-label">Quantity</label>
+                <input type="number" class="form-control" id="editItemQty" min="1" required>
+              </div>
+              <div class="col-6">
+                <label for="editItemPrice" class="form-label">Price ($)</label>
+                <input type="number" class="form-control" id="editItemPrice" min="0.01" step="0.01" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE RECEIPT (hidden on screen) ==================== -->
+  <div id="receiptPrintArea" class="receipt-print-area d-none"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/receipt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      CartShareAuth.init();
+    });
+  </script>
+</body>
+</html>
