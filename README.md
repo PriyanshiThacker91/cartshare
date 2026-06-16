@@ -131,22 +131,3 @@ Deploy as a static site — no backend required.
 4. Change quantity or delete in Tab B — Tab A updates the same way.
 
 > Sync works via `window.addEventListener('storage', ...)` which fires when LocalStorage changes in another tab on the same origin.
-
----
-
-## Submission Format
-
-When submitting via your course portal, use:
-
-```
-BatchID_FullName_CartShare
-```
-
-Include both the **GitHub repository link** and the **live deployment URL**.
-
----
-
-## Author
-
-Internship Studio — CartShare Project  
-Frontend-only collaborative shopping cart challenge.
