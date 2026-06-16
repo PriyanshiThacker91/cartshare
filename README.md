@@ -101,28 +101,6 @@ No build step or dependencies to install. Just open the app in a browser.
 
 ---
 
-## Deployment
-
-Deploy as a static site — no backend required.
-
-### GitHub Pages
-1. Push the repo to GitHub.
-2. Go to **Settings → Pages**.
-3. Set source to `main` branch, folder `/ (root)`.
-4. Your site will be at `https://your-username.github.io/cartshare/`.
-
-### Netlify
-1. Sign in at [netlify.com](https://netlify.com).
-2. Drag and drop the project folder, or connect your GitHub repo.
-3. Build command: *(leave empty)* | Publish directory: `/`
-
-### Vercel
-1. Sign in at [vercel.com](https://vercel.com).
-2. Import the GitHub repository.
-3. Framework preset: **Other** — no build command needed.
-
----
-
 ## Testing Cross-Tab Sync
 
 1. Tab A: Create a room and note the code.
